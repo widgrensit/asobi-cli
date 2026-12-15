@@ -45,12 +45,7 @@ func TestInitCreatesWorkingGame(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}
-	for _, step := range []string{"asobi login", "asobi use", "asobi create", "asobi deploy"} {
-		if !strings.Contains(string(readme), step) {
-			t.Fatalf("README.md missing deploy step %q", step)
-		}
-	}
-	for _, hint := range []string{"asobi dev", "config.lua", "--template backend"} {
+	for _, hint := range []string{"asobi dev", "config.lua", "--template backend", "asobi.dev/docs/self-host"} {
 		if !strings.Contains(string(readme), hint) {
 			t.Fatalf("README.md missing %q", hint)
 		}
@@ -135,7 +130,7 @@ func TestEveryGenreScaffoldsARunnableGame(t *testing.T) {
 			if err != nil {
 				t.Fatalf("read README.md: %v", err)
 			}
-			for _, hint := range []string{"asobi dev", "asobi deploy"} {
+			for _, hint := range []string{"asobi dev", "asobi.dev/docs/self-host"} {
 				if !strings.Contains(string(readme), hint) {
 					t.Fatalf("%q README.md missing %q", g, hint)
 				}

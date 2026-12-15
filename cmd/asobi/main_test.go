@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -55,50 +56,27 @@ func TestIsHealthy(t *testing.T) {
 	}
 }
 
-func TestFirstArg(t *testing.T) {
-	// firstArg runs on args after extractFlag has stripped known flags and
-	// their values, so it only skips bare "--" tokens and returns the first
-	// positional.
-	cases := []struct {
-		args []string
-		want string
-	}{
-		{nil, ""},
-		{[]string{"--verbose"}, ""},
-		{[]string{"prod"}, "prod"},
-		{[]string{"--verbose", "prod"}, "prod"},
-		{[]string{"prod", "--verbose"}, "prod"},
-	}
-	for _, c := range cases {
-		if got := firstArg(c.args); got != c.want {
-			t.Errorf("firstArg(%v) = %q, want %q", c.args, got, c.want)
+func TestCloudClosed(t *testing.T) {
+	oldArgs := os.Args
+	t.Cleanup(func() { os.Args = oldArgs })
+
+	for _, cmd := range cloudCommands {
+		os.Args = []string{"asobi", cmd}
+		var buf bytes.Buffer
+		cloudClosed(&buf)
+		out := buf.String()
+		for _, want := range []string{"asobi " + cmd + " ", "closed on 2026-11-30", "asobi dev", selfHostURL, "hello@asobi.dev"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s: notice missing %q; got %q", cmd, want, out)
+			}
 		}
 	}
 }
 
-func TestSelectEnv(t *testing.T) {
-	prod := map[string]interface{}{"name": "prod"}
-	staging := map[string]interface{}{"name": "staging"}
-
-	if _, err := selectEnv(nil, ""); err == nil {
-		t.Error("selectEnv(empty) should error")
-	}
-
-	got, err := selectEnv([]map[string]interface{}{prod}, "")
-	if err != nil || got["name"] != "prod" {
-		t.Errorf("single env: got %v, err %v", got, err)
-	}
-
-	got, err = selectEnv([]map[string]interface{}{prod, staging}, "staging")
-	if err != nil || got["name"] != "staging" {
-		t.Errorf("by name: got %v, err %v", got, err)
-	}
-
-	if _, err := selectEnv([]map[string]interface{}{prod, staging}, "nope"); err == nil {
-		t.Error("unknown name should error")
-	}
-
-	if _, err := selectEnv([]map[string]interface{}{prod, staging}, ""); err == nil {
-		t.Error("multiple envs without a name should be ambiguous")
+func TestLocalCommandsStayOpen(t *testing.T) {
+	for _, cmd := range []string{"init", "dev", "health", "config", "logout", "upgrade", "version", "help"} {
+		if slices.Contains(cloudCommands, cmd) {
+			t.Errorf("%s is a local command but is treated as a cloud one", cmd)
+		}
 	}
 }
