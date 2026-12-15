@@ -25,7 +25,7 @@ func Load() (*Config, error) {
 	data, err := os.ReadFile(Path())
 	if err != nil {
 		if os.IsNotExist(err) {
-			return &Config{URL: "http://localhost:8090"}, nil
+			return &Config{URL: "http://localhost:8084"}, nil
 		}
 		return nil, fmt.Errorf("read config: %w", err)
 	}
