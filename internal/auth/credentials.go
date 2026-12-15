@@ -136,12 +136,3 @@ func RemoveLegacyCredentials() error {
 	}
 	return nil
 }
-
-// DeviceFingerprint returns a stable identifier for this machine.
-func DeviceFingerprint() string {
-	hostname, err := os.Hostname()
-	if err != nil {
-		return "unknown"
-	}
-	return hostname
-}

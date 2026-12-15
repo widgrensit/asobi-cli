@@ -25,14 +25,11 @@ asobi dev
 
 Edit `lua/` and it hot-reloads. API + WebSocket on http://localhost:8084.
 
-## Deploy to Asobi Cloud
+## Run it in production
 
-```bash
-asobi login
-asobi use <game>       # list yours: asobi games
-asobi create <env>     # e.g. asobi create prod
-asobi deploy <env> lua
-```
+Run the `ghcr.io/widgrensit/asobi` image with your Lua scripts and
+Postgres. The self-hosting guide starts from a single Docker Compose file:
+https://asobi.dev/docs/self-host
 
 ## Next
 
